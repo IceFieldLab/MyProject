@@ -1,0 +1,154 @@
+@page "{id:int}"
+@model DetailsModel
+@{
+    var r = Model.Record;
+    ViewData["Title"] = $"Запис № {r.Id}";
+    var today = DateTime.Today;
+    var overdue = r.Deadline.Date < today;
+    var isToday = r.Deadline.Date == today;
+    var photosLeft = PhotoService.MaxPhotosPerRecord - r.Photos.Count;
+    var prints = r.ActPrints.OrderBy(p => p.PrintedAt).ToList();
+}
+
+<div class="page-head">
+    <div>
+        <h1>Запис № @r.Id <span class="tag tag-status">@r.Status.Display()</span></h1>
+        <p class="muted">Прийнято @UiFormat.DateTimeShort(r.CreatedAt)</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-primary" asp-page="/Service/Act" asp-route-id="@r.Id" asp-route-print="1">Друкувати акт</a>
+        <a class="btn btn-ghost" asp-page="/Service/Act" asp-route-id="@r.Id">Переглянути акт</a>
+        <a class="btn btn-ghost" asp-page="/Service/Index">До списку</a>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert-success">@Model.Message</div>
+}
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert-error">@Model.ErrorMessage</div>
+}
+
+<div class="card">
+    <h2>Дані запису</h2>
+    <dl class="info info-wide">
+        <dt>Телефон</dt>
+        <dd>@r.ClientPhone</dd>
+
+        @if (!string.IsNullOrWhiteSpace(r.ClientName))
+        {
+            <dt>Ім'я клієнта</dt>
+            <dd>@r.ClientName</dd>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(r.Messenger))
+        {
+            <dt>Telegram / Viber</dt>
+            <dd>@r.Messenger</dd>
+        }
+
+        <dt>Пристрій</dt>
+        <dd>@r.DeviceModel <span class="muted">(@r.DeviceType)</span></dd>
+
+        @if (!string.IsNullOrWhiteSpace(r.Accessories))
+        {
+            <dt>Комплектація і стан</dt>
+            <dd class="multiline">@r.Accessories</dd>
+        }
+
+        <dt>Вид робіт</dt>
+        <dd>@r.WorkType</dd>
+
+        @if (!string.IsNullOrWhiteSpace(r.Description))
+        {
+            <dt>Опис</dt>
+            <dd class="multiline">@r.Description</dd>
+        }
+
+        <dt>Дедлайн</dt>
+        <dd>
+            @UiFormat.Date(r.Deadline)
+            @if (overdue)
+            {
+                <span class="tag tag-danger">прострочено</span>
+            }
+            else if (isToday)
+            {
+                <span class="tag tag-warn">сьогодні</span>
+            }
+        </dd>
+
+        <dt>Приймальник</dt>
+        <dd>@(string.IsNullOrWhiteSpace(r.CreatedBy.DisplayName) ? r.CreatedBy.UserName : r.CreatedBy.DisplayName)</dd>
+
+        <dt>Виконавець</dt>
+        <dd>
+            @if (r.Assignee == null)
+            {
+                <span class="muted">ще не призначено</span>
+            }
+            else
+            {
+                <span>@(string.IsNullOrWhiteSpace(r.Assignee.DisplayName) ? r.Assignee.UserName : r.Assignee.DisplayName)</span>
+            }
+        </dd>
+    </dl>
+</div>
+
+<div class="card section-gap">
+    <h2>Фото</h2>
+    @if (r.Photos.Count == 0)
+    {
+        <p class="muted">До цього запису фото не додано.</p>
+    }
+    else
+    {
+        <div class="thumbs">
+            @foreach (var p in r.Photos)
+            {
+                <a href="/photos/@p.Id" target="_blank" rel="noopener"><img src="/photos/@p.Id" alt="Фото до запису № @r.Id" loading="lazy" /></a>
+            }
+        </div>
+    }
+
+    @if (photosLeft > 0)
+    {
+        <form method="post" asp-page-handler="AddPhotos" asp-route-id="@r.Id" enctype="multipart/form-data" class="inline-form">
+            <label for="new-photos">Додати фото (можна ще: @photosLeft)</label>
+            <div class="inline-row">
+                <input type="file" id="new-photos" name="newPhotos" accept="image/*" multiple required />
+                <button type="submit" class="btn btn-ghost">Завантажити</button>
+            </div>
+        </form>
+    }
+</div>
+
+<div class="card section-gap">
+    <h2>Друк акта</h2>
+    @if (prints.Count == 0)
+    {
+        <p><span class="tag tag-warn">акт не друкувався</span></p>
+    }
+    else
+    {
+        <ul class="history">
+            @foreach (var p in prints)
+            {
+                <li>
+                    <span class="nowrap">@UiFormat.DateTimeShort(p.PrintedAt)</span>
+                    <span>@p.PrintedByName</span>
+                    @if (p.IsDuplicate)
+                    {
+                        <span class="tag">дублікат</span>
+                    }
+                    else
+                    {
+                        <span class="tag tag-ok">оригінал</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>

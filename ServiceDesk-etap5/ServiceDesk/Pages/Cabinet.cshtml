@@ -1,0 +1,19 @@
+@page
+@{
+    ViewData["Title"] = "Особистий кабінет";
+}
+
+<h1>Особистий кабінет</h1>
+
+<div class="card">
+    <dl class="info">
+        <dt>Ім'я</dt>
+        <dd>@User.FindFirst("DisplayName")?.Value</dd>
+        <dt>Логін</dt>
+        <dd>@User.Identity?.Name</dd>
+        <dt>Роль</dt>
+        <dd>@Roles.DisplayFor(User)</dd>
+    </dl>
+
+    <a class="btn btn-primary" asp-page="/Service/Index">Перейти до розділу «Сервіс»</a>
+</div>

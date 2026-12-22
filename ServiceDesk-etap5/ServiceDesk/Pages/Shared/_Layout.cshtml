@@ -1,0 +1,37 @@
+@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — Сервіс ПК</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Сервіс ПК</a>
+        @if (isAuth)
+        {
+            <nav class="nav">
+                <a asp-page="/Cabinet">Кабінет</a>
+                <a asp-page="/Service/Index">Сервіс</a>
+            </nav>
+            <div class="userbox">
+                <span class="user-name">@User.FindFirst("DisplayName")?.Value</span>
+                <span class="badge">@Roles.DisplayFor(User)</span>
+                <form method="post" asp-page="/Account/Logout">
+                    <button type="submit" class="btn btn-ghost">Вийти</button>
+                </form>
+            </div>
+        }
+    </header>
+
+    <main class="container">
+        @RenderBody()
+    </main>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

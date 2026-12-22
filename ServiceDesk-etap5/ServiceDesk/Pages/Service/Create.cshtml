@@ -1,0 +1,132 @@
+@page
+@model CreateModel
+@{
+    ViewData["Title"] = "Новий запис";
+    var minDate = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="page-head">
+    <h1>Новий запис</h1>
+</div>
+
+@if (!Model.ModelState.IsValid)
+{
+    <div class="alert-error">
+        Запис не збережено: перевірте поля, позначені червоним.
+        @if (Model.Photos.Any(f => f.Length > 0))
+        {
+            <div>Після помилки браузер скидає вибір файлів, тому оберіть фото ще раз.</div>
+        }
+    </div>
+}
+
+<form id="create-form" method="post" enctype="multipart/form-data" class="form">
+
+    <section class="card form-section">
+        <h2>Клієнт</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Input.Phone"></label>
+                <input asp-for="Input.Phone" id="phone" type="tel" autocomplete="off" placeholder="+380 ..." required autofocus />
+                <span asp-validation-for="Input.Phone" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Messenger"></label>
+                <input asp-for="Input.Messenger" id="messenger" autocomplete="off" placeholder="@@нік або номер" />
+                <span asp-validation-for="Input.Messenger" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.ClientName"></label>
+                <input asp-for="Input.ClientName" id="client-name" autocomplete="off" />
+                <span asp-validation-for="Input.ClientName" class="field-error"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card form-section">
+        <h2>Що прийнято</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Input.DeviceType"></label>
+                <select asp-for="Input.DeviceType" asp-items="Model.DeviceTypeItems" id="device-type" required>
+                    <option value="">Оберіть тип…</option>
+                </select>
+                <span asp-validation-for="Input.DeviceType" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.DeviceModel"></label>
+                <input asp-for="Input.DeviceModel" id="device-model" autocomplete="off" placeholder="Наприклад: ASUS X515 або відеокарта + БЖ" required />
+                <span asp-validation-for="Input.DeviceModel" class="field-error"></span>
+            </div>
+            <div class="field field-wide">
+                <label asp-for="Input.Accessories"></label>
+                <textarea asp-for="Input.Accessories" id="accessories" rows="2" placeholder="Зарядка, сумка, подряпина на кришці…"></textarea>
+                <span asp-validation-for="Input.Accessories" class="field-error"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card form-section">
+        <h2>Роботи</h2>
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Input.WorkTypeChoice"></label>
+                <select asp-for="Input.WorkTypeChoice" asp-items="Model.WorkTypeItems" id="work-choice" required>
+                    <option value="">Оберіть вид робіт…</option>
+                </select>
+                <span asp-validation-for="Input.WorkTypeChoice" class="field-error"></span>
+            </div>
+            <div class="field" id="custom-work-wrap" hidden>
+                <label asp-for="Input.CustomWorkType"></label>
+                <input asp-for="Input.CustomWorkType" id="custom-work" autocomplete="off" />
+                <span asp-validation-for="Input.CustomWorkType" class="field-error"></span>
+            </div>
+            <div class="field field-wide">
+                <label asp-for="Input.Description"></label>
+                <textarea asp-for="Input.Description" id="description" rows="3" placeholder="Що саме просить зробити клієнт, на що скаржиться…"></textarea>
+                <span asp-validation-for="Input.Description" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Deadline"></label>
+                <input asp-for="Input.Deadline" id="deadline" type="date" min="@minDate" required />
+                <div class="chips">
+                    <button type="button" class="chip" data-days="0">Сьогодні</button>
+                    <button type="button" class="chip" data-days="1">Завтра</button>
+                    <button type="button" class="chip" data-days="3">+3 дні</button>
+                    <button type="button" class="chip" data-days="7">+7 днів</button>
+                </div>
+                <span asp-validation-for="Input.Deadline" class="field-error"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card form-section">
+        <h2>Фото</h2>
+        <div class="field">
+            <label for="photos">Фото пристрою (до 2 шт., необов'язково)</label>
+            <input type="file" id="photos" name="Photos" accept="image/*" multiple />
+            <p class="hint">Фото автоматично стискаються. Формат HEIC з iPhone краще надсилати як JPG.</p>
+            <span id="photo-error" class="field-error"></span>
+            <span asp-validation-for="Photos" class="field-error"></span>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <a class="btn btn-ghost" asp-page="/Service/Index">Скасувати</a>
+        <button type="button" id="open-confirm" class="btn btn-primary">Додати запис</button>
+    </div>
+</form>
+
+<dialog id="confirm-dialog" class="dialog">
+    <h2>Перевірте дані</h2>
+    <p class="muted">Після збереження запис отримає номер, а акт одразу піде на друк. Помилку в надрукованому акті доведеться виправляти вручну.</p>
+    <dl id="confirm-summary" class="info"></dl>
+    <div class="form-actions">
+        <button type="button" id="confirm-back" class="btn btn-ghost">Назад до редагування</button>
+        <button type="button" id="confirm-ok" class="btn btn-primary">Зберегти і друкувати акт</button>
+    </div>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/service-create.js" asp-append-version="true"></script>
+}

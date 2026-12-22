@@ -1,0 +1,24 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Вхід";
+}
+
+<div class="auth-wrap">
+    <form method="post" class="card auth-card" asp-route-returnUrl="@Model.ReturnUrl">
+        <h1>Вхід у систему</h1>
+        <p class="muted">Введіть свій логін і пароль</p>
+
+        <div asp-validation-summary="ModelOnly" class="alert"></div>
+
+        <label asp-for="Input.UserName"></label>
+        <input asp-for="Input.UserName" autocomplete="username" autofocus />
+        <span asp-validation-for="Input.UserName" class="field-error"></span>
+
+        <label asp-for="Input.Password"></label>
+        <input asp-for="Input.Password" autocomplete="current-password" />
+        <span asp-validation-for="Input.Password" class="field-error"></span>
+
+        <button type="submit" class="btn btn-primary btn-block">Увійти</button>
+    </form>
+</div>

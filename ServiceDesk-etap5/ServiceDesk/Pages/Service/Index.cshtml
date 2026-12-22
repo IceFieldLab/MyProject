@@ -1,0 +1,97 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Сервіс";
+    var today = DateTime.Today;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Сервіс</h1>
+        <p class="muted">У черзі: @Model.Rows.Count</p>
+    </div>
+    <a class="btn btn-primary btn-plus" asp-page="/Service/Create"><span class="plus">+</span> Новий запис</a>
+</div>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="card empty">
+        <p>У черзі поки порожньо.</p>
+        <p class="muted">Прийняли пристрій від клієнта? Створіть запис кнопкою «+ Новий запис».</p>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="list">
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Прийнято</th>
+                    <th>Пристрій</th>
+                    <th>Вид робіт</th>
+                    <th>Клієнт</th>
+                    <th>Дедлайн</th>
+                    <th>Приймальник</th>
+                    <th>Фото</th>
+                    <th>Акт</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Rows)
+                {
+                    var overdue = r.Deadline.Date < today;
+                    var isToday = r.Deadline.Date == today;
+                    <tr>
+                        <td><a class="num" asp-page="/Service/Details" asp-route-id="@r.Id">@r.Id</a></td>
+                        <td class="nowrap">@UiFormat.DateTimeShort(r.CreatedAt)</td>
+                        <td>
+                            <a class="plain" asp-page="/Service/Details" asp-route-id="@r.Id">@r.DeviceModel</a>
+                            <div class="muted small">@r.DeviceType</div>
+                        </td>
+                        <td>@r.WorkType</td>
+                        <td>
+                            @r.ClientPhone
+                            @if (!string.IsNullOrWhiteSpace(r.ClientName))
+                            {
+                                <div class="muted small">@r.ClientName</div>
+                            }
+                        </td>
+                        <td class="nowrap">
+                            @UiFormat.Date(r.Deadline)
+                            @if (overdue)
+                            {
+                                <span class="tag tag-danger">прострочено</span>
+                            }
+                            else if (isToday)
+                            {
+                                <span class="tag tag-warn">сьогодні</span>
+                            }
+                        </td>
+                        <td>@r.CreatedByName</td>
+                        <td class="nowrap">
+                            @if (r.PhotoCount > 0)
+                            {
+                                <span>📷 @r.PhotoCount</span>
+                            }
+                            else
+                            {
+                                <span class="muted">—</span>
+                            }
+                        </td>
+                        <td class="nowrap">
+                            @if (r.PrintCount == 0)
+                            {
+                                <span class="tag tag-warn" title="Для цього запису акт ще не друкувався">не друкувався</span>
+                            }
+                            else
+                            {
+                                <span class="muted" title="Кількість друків акта">✓ @r.PrintCount</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

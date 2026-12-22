@@ -1,0 +1,113 @@
+@page "{id:int}"
+@model ActModel
+@{
+    Layout = null;
+    var r = Model.Record;
+    var s = Model.Settings;
+    var acceptedBy = string.IsNullOrWhiteSpace(r.CreatedBy.DisplayName) ? r.CreatedBy.UserName : r.CreatedBy.DisplayName;
+}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Акт № @r.Id</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/act.css" asp-append-version="true" />
+</head>
+<body class="act-page">
+    <div class="act-toolbar no-print">
+        <a class="btn btn-primary" asp-page="/Service/Act" asp-route-id="@r.Id" asp-route-print="1">Друкувати акт</a>
+        <a class="btn btn-ghost" asp-page="/Service/Details" asp-route-id="@r.Id">До запису № @r.Id</a>
+        <a class="btn btn-ghost" asp-page="/Service/Index">До списку</a>
+        @if (Model.IsDuplicate)
+        {
+            <span class="muted">Акт уже друкувався: новий друк буде позначено як «Дублікат».</span>
+        }
+    </div>
+
+    <article class="act">
+        <header class="act-center">
+            <div class="act-service">@s.ServiceName</div>
+            @if (!string.IsNullOrWhiteSpace(s.Address))
+            {
+                <div>@s.Address</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(s.Phone))
+            {
+                <div>тел.: @s.Phone</div>
+            }
+        </header>
+
+        <hr />
+
+        <div class="act-center">
+            <div class="act-title">@s.Title № @r.Id</div>
+            <div>від @UiFormat.DateTimeShort(r.CreatedAt)</div>
+            @if (Model.IsDuplicate)
+            {
+                <div class="act-dup">ДУБЛІКАТ</div>
+            }
+        </div>
+
+        <hr />
+
+        @if (!string.IsNullOrWhiteSpace(r.ClientName))
+        {
+            <div class="act-row"><span class="k">Клієнт:</span> @r.ClientName</div>
+        }
+        <div class="act-row"><span class="k">Телефон:</span> @r.ClientPhone</div>
+        @if (!string.IsNullOrWhiteSpace(r.Messenger))
+        {
+            <div class="act-row"><span class="k">Telegram/Viber:</span> @r.Messenger</div>
+        }
+
+        <hr />
+
+        <div class="act-head">ПРИЙНЯТО:</div>
+        <div class="act-row act-strong">@r.DeviceModel</div>
+        <div class="act-row"><span class="k">Тип:</span> @r.DeviceType</div>
+        @if (!string.IsNullOrWhiteSpace(r.Accessories))
+        {
+            <div class="act-row"><span class="k">Комплектація і стан:</span> <span class="act-multiline">@r.Accessories</span></div>
+        }
+        <div class="act-row"><span class="k">Вид робіт:</span> @r.WorkType</div>
+        @if (!string.IsNullOrWhiteSpace(r.Description))
+        {
+            <div class="act-row"><span class="k">Опис:</span> <span class="act-multiline">@r.Description</span></div>
+        }
+        <div class="act-row"><span class="k">Термін виконання:</span> до @UiFormat.Date(r.Deadline)</div>
+
+        @if (s.Terms.Count > 0)
+        {
+            <hr />
+            <div class="act-terms">
+                @foreach (var line in s.Terms)
+                {
+                    <p>@line</p>
+                }
+            </div>
+        }
+
+        <hr />
+
+        <div class="act-row"><span class="k">Прийняв:</span> @acceptedBy</div>
+        <div class="act-sign">Підпис клієнта: ____________</div>
+
+        @if (!string.IsNullOrWhiteSpace(s.Footer))
+        {
+            <div class="act-center act-footer">@s.Footer</div>
+        }
+    </article>
+
+    @if (Model.AutoPrint)
+    {
+        <script>
+            // Невелика пауза, щоб сторінка і стилі встигли відмалюватися перед вікном друку.
+            window.addEventListener('load', function () {
+                setTimeout(function () { window.print(); }, 300);
+            });
+        </script>
+    }
+</body>
+</html>
